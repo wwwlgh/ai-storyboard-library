@@ -14,16 +14,16 @@ ai-storyboard-library/
 `-- requirements.txt
 ```
 
-Uploaded images are stored in the local `uploads/` directory, which is created
-when the first file is uploaded and is excluded from Git.
+Uploaded images are stored in `uploads/`, and material metadata is stored in
+`data/materials.json`. Both local data directories are excluded from Git, and
+the metadata file is created automatically when the application starts.
 
 ## Run locally (Windows PowerShell)
 
 ```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --reload
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
 ## Test
@@ -37,8 +37,13 @@ Invoke-RestMethod http://127.0.0.1:8000/health
 Upload an image (replace the sample path with an existing image):
 
 ```powershell
-curl.exe -X POST -F "file=@C:\path\to\image.png" http://127.0.0.1:8000/upload
+curl.exe -X POST -F "file=@C:\path\to\image.png" -F "title=West Lake at dusk" -F "prompt=quiet cinematic dusk" -F "tags=West Lake,dusk,turning back" http://127.0.0.1:8000/upload
 ```
 
-The upload endpoint accepts files whose content type starts with `image/` and
-returns the generated filename, byte size, and local save path.
+The upload endpoint requires a title; prompt and comma-separated tags are
+optional. It returns the saved file details and new material record. List all
+saved records with:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/materials
+```

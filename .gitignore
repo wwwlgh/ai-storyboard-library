@@ -1,4 +1,5 @@
 uploads/
+data/
 
 # Virtual environments
 .venv/

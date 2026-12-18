@@ -1,11 +1,60 @@
+import json
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
+from typing import AsyncIterator
 from uuid import uuid4
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel
 
-app = FastAPI(title="AI Storyboard Library")
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = PROJECT_DIR / "data"
+MATERIALS_FILE = DATA_DIR / "materials.json"
+UPLOAD_DIR = PROJECT_DIR / "uploads"
 
-UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads"
+
+class MaterialRecord(BaseModel):
+    id: str
+    title: str
+    prompt: str
+    tags: list[str]
+    filename: str
+    size: int
+    created_at: str
+
+
+def ensure_materials_file() -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    if not MATERIALS_FILE.exists():
+        MATERIALS_FILE.write_text("[]\n", encoding="utf-8")
+
+
+def read_materials() -> list[MaterialRecord]:
+    ensure_materials_file()
+    with MATERIALS_FILE.open("r", encoding="utf-8") as materials_file:
+        records = json.load(materials_file)
+    if not isinstance(records, list):
+        raise ValueError("materials.json must contain a JSON list")
+    return [MaterialRecord(**record) for record in records]
+
+
+def write_materials(materials: list[MaterialRecord]) -> None:
+    ensure_materials_file()
+    serialized = [material.dict() for material in materials]
+    MATERIALS_FILE.write_text(
+        json.dumps(serialized, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    ensure_materials_file()
+    yield
+
+
+app = FastAPI(title="AI Storyboard Library", lifespan=lifespan)
 
 
 @app.get("/health")
@@ -14,7 +63,12 @@ async def health() -> dict[str, str]:
 
 
 @app.post("/upload")
-async def upload_image(file: UploadFile = File(...)) -> dict[str, str | int]:
+async def upload_image(
+    file: UploadFile = File(...),
+    title: str = Form(...),
+    prompt: str = Form(""),
+    tags: str = Form(""),
+) -> dict[str, str | int | list[str]]:
     if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="Only image files are allowed")
 
@@ -36,8 +90,27 @@ async def upload_image(file: UploadFile = File(...)) -> dict[str, str | int]:
             saved_file.write(chunk)
             size += len(chunk)
 
+    material = MaterialRecord(
+        id=uuid4().hex,
+        title=title,
+        prompt=prompt,
+        tags=[tag.strip() for tag in tags.split(",") if tag.strip()],
+        filename=filename,
+        size=size,
+        created_at=datetime.now(timezone.utc).isoformat(),
+    )
+    materials = read_materials()
+    materials.append(material)
+    write_materials(materials)
+
     return {
+        **material.dict(),
         "filename": filename,
         "size": size,
         "path": str(destination),
     }
+
+
+@app.get("/materials", response_model=list[MaterialRecord])
+async def list_materials() -> list[MaterialRecord]:
+    return read_materials()
