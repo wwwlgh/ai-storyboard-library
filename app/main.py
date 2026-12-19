@@ -112,5 +112,9 @@ async def upload_image(
 
 
 @app.get("/materials", response_model=list[MaterialRecord])
-async def list_materials() -> list[MaterialRecord]:
-    return read_materials()
+async def list_materials(tag: str | None = None) -> list[MaterialRecord]:
+    materials = read_materials()
+    if tag is None:
+        return materials
+    normalized_tag = tag.strip()
+    return [material for material in materials if normalized_tag in material.tags]

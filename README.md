@@ -47,3 +47,5 @@ saved records with:
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8000/materials
 ```
+
+Use `GET /materials?tag=西湖` to filter materials by tag.
