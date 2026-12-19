@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
+  <title>AI 分镜素材库</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: #202735;
+      background: #f5f6f8;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --muted: #737d8c;
+      --line: #e6e9ee;
+      --blue: #4263eb;
+      --blue-dark: #3451cf;
+      --card: #fff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body { margin: 0; min-width: 320px; }
+
+    button, input, textarea { font: inherit; }
+
+    button { cursor: pointer; }
+
+    .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 34px 0 64px; }
+
+    .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 30px; }
+
+    .eyebrow { margin: 0 0 8px; color: var(--blue); font-size: 12px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+
+    h1 { margin: 0; font-size: clamp(28px, 4vw, 38px); letter-spacing: -.04em; }
+
+    .subtitle { margin: 10px 0 0; color: var(--muted); line-height: 1.6; }
+
+    .language-button { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; color: #303949; background: #fff; font-weight: 650; }
+
+    html[lang="zh-CN"] .language-button { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+
+    html[lang="en"] .language-button { font-family: Inter, "Segoe UI", sans-serif; }
+
+    .language-button:hover { border-color: #bcc7f5; color: var(--blue-dark); }
+
+    .panel { border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 8px 26px rgb(34 48 73 / 4%); }
+
+    .upload-panel { padding: 24px; margin-bottom: 22px; }
+
+    .section-heading { margin: 0 0 6px; font-size: 19px; letter-spacing: -.02em; }
+
+    .section-note { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .field { display: flex; min-width: 0; flex-direction: column; gap: 8px; }
+
+    .field.full { grid-column: 1 / -1; }
+
+    .field label { color: #384253; font-size: 13px; font-weight: 700; }
+
+    .required { color: #d14343; }
+
+    input[type="text"], textarea, input[type="file"] {
+      width: 100%;
+      border: 1px solid #dfe3e9;
+      border-radius: 9px;
+      padding: 11px 12px;
+      color: #202735;
+      background: #fff;
+      outline: none;
+    }
+
+    input[type="file"] { padding: 8px; }
+
+    textarea { min-height: 84px; resize: vertical; }
+
+    input:focus, textarea:focus { border-color: #8ca0ff; box-shadow: 0 0 0 3px rgb(66 99 235 / 12%); }
+
+    .help { margin: -2px 0 0; color: var(--muted); font-size: 12px; }
+
+    .primary-button { justify-self: start; border: 0; border-radius: 9px; padding: 11px 17px; color: #fff; background: var(--blue); font-weight: 700; }
+
+    .primary-button:hover { background: var(--blue-dark); }
+
+    .primary-button:disabled, .delete-button:disabled { cursor: wait; opacity: .65; }
+
+    .library-panel { padding: 24px; }
+
+    .library-toolbar { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 20px; }
+
+    .library-toolbar .section-note { margin-bottom: 0; }
+
+    .filter-field { width: min(300px, 45%); gap: 7px; }
+
+    .filter-field label { color: var(--muted); font-size: 12px; font-weight: 700; }
+
+    .status { min-height: 20px; margin: -7px 0 14px; color: var(--muted); font-size: 13px; }
+
+    .status.error { color: #b42318; }
+
+    .materials-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 16px; }
+
+    .material-card { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+
+    .material-image { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #edf0f4; }
+
+    .material-content { padding: 15px; }
+
+    .material-title { margin: 0 0 13px; overflow-wrap: anywhere; font-size: 16px; line-height: 1.4; }
+
+    .detail-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+
+    .material-prompt { min-height: 20px; margin: 0 0 13px; color: #485365; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; margin-bottom: 15px; }
+
+    .tag { border-radius: 999px; padding: 4px 9px; color: #4053a3; background: #eef1ff; font-size: 11px; line-height: 1.3; overflow-wrap: anywhere; }
+
+    .no-tags { color: #98a1ad; font-size: 12px; }
+
+    .delete-button { width: 100%; border: 1px solid #f0d7d7; border-radius: 8px; padding: 9px 12px; color: #b42318; background: #fff; font-size: 13px; font-weight: 700; }
+
+    .delete-button:hover { background: #fff5f4; }
+
+    .empty-state { grid-column: 1 / -1; border: 1px dashed #d9dee7; border-radius: 12px; padding: 38px 20px; color: var(--muted); text-align: center; }
+
+    @media (max-width: 640px) {
+      .page { width: min(100% - 24px, 1120px); padding-top: 22px; }
+      .topbar { margin-bottom: 22px; }
+      .upload-panel, .library-panel { padding: 18px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .library-toolbar { align-items: stretch; flex-direction: column; }
+      .filter-field { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow" data-i18n="eyebrow">STORYBOARD ASSET LIBRARY</p>
+        <h1 data-i18n="pageTitle">AI 分镜素材库</h1>
+        <p class="subtitle" data-i18n="pageSubtitle">整理、浏览和管理你的分镜图片素材。</p>
+      </div>
+      <button class="language-button" id="languageToggle" type="button" aria-label="Switch language" data-i18n="languageToggle">English</button>
+    </header>
+
+    <section class="panel upload-panel" aria-labelledby="uploadHeading">
+      <h2 class="section-heading" id="uploadHeading" data-i18n="uploadHeading">上传新素材</h2>
+      <p class="section-note" data-i18n="uploadNote">添加图片和创作信息，保存到本地素材库。</p>
+      <form id="uploadForm" class="form-grid">
+        <div class="field full">
+          <label for="imageFile"><span data-i18n="imageLabel">图片文件</span> <span class="required">*</span></label>
+          <input id="imageFile" name="file" type="file" accept="image/*" required>
+        </div>
+        <div class="field full">
+          <label for="title"><span data-i18n="titleLabel">标题</span> <span class="required">*</span></label>
+          <input id="title" name="title" type="text" required data-i18n-placeholder="titlePlaceholder" placeholder="为这张素材填写标题">
+        </div>
+        <div class="field full">
+          <label for="prompt" data-i18n="promptLabel">提示词</label>
+          <textarea id="prompt" name="prompt" data-i18n-placeholder="promptPlaceholder" placeholder="输入生成这张图时使用的提示词（选填）"></textarea>
+        </div>
+        <div class="field full">
+          <label for="tags" data-i18n="tagsLabel">标签</label>
+          <input id="tags" name="tags" type="text" data-i18n-placeholder="tagsPlaceholder" placeholder="例如：西湖,黄昏,回头">
+          <p class="help" data-i18n="tagsHelp">多个标签请用英文逗号分隔。</p>
+        </div>
+        <button class="primary-button" id="uploadButton" type="submit" data-i18n="uploadButton">上传素材</button>
+      </form>
+    </section>
+
+    <section class="panel library-panel" aria-labelledby="libraryHeading">
+      <div class="library-toolbar">
+        <div>
+          <h2 class="section-heading" id="libraryHeading" data-i18n="libraryHeading">素材列表</h2>
+          <p class="section-note" data-i18n="libraryNote">浏览已保存的图片和素材信息。</p>
+        </div>
+        <div class="field filter-field">
+          <label for="tagFilter" data-i18n="filterLabel">按标签筛选</label>
+          <input id="tagFilter" type="text" data-i18n-placeholder="filterPlaceholder" placeholder="输入标签，例如：西湖">
+        </div>
+      </div>
+      <p class="status" id="statusMessage" role="status" aria-live="polite"></p>
+      <div class="materials-grid" id="materialsGrid"></div>
+      <div class="empty-state" id="emptyState" hidden></div>
+    </section>
+  </main>
+
+  <script>
+    const translations = {
+      zh: {
+        eyebrow: "分镜图片素材管理",
+        pageTitle: "AI 分镜素材库",
+        pageSubtitle: "整理、浏览和管理你的分镜图片素材。",
+        languageToggle: "中文",
+        languageAria: "切换语言",
+        uploadHeading: "上传新素材",
+        uploadNote: "添加图片和创作信息，保存到本地素材库。",
+        imageLabel: "图片文件",
+        titleLabel: "标题",
+        titlePlaceholder: "为这张素材填写标题",
+        promptLabel: "提示词",
+        promptPlaceholder: "输入生成这张图时使用的提示词（选填）",
+        tagsLabel: "标签",
+        tagsPlaceholder: "例如：西湖,黄昏,回头",
+        tagsHelp: "多个标签请用英文逗号分隔。",
+        uploadButton: "上传素材",
+        libraryHeading: "素材列表",
+        libraryNote: "浏览已保存的图片和素材信息。",
+        filterLabel: "按标签筛选",
+        filterPlaceholder: "输入标签，例如：西湖",
+        loading: "正在加载素材…",
+        count: "共 {count} 条素材",
+        empty: "还没有素材，上传一张图片开始整理吧。",
+        noMatches: "没有找到带有该标签的素材。",
+        loadError: "加载素材失败，请稍后重试。",
+        uploadSuccess: "素材上传成功。",
+        uploadError: "上传失败，请检查图片和表单后重试。",
+        deleteConfirm: "确定删除“{title}”吗？此操作会同时删除对应图片。",
+        deleteButton: "删除素材",
+        deleteSuccess: "已删除素材“{title}”。",
+        deleteError: "删除失败，请稍后重试。",
+        promptEmpty: "暂无提示词",
+        tagsEmpty: "暂无标签",
+        promptDetail: "提示词",
+        tagsDetail: "标签"
+      },
+      en: {
+        eyebrow: "STORYBOARD ASSET LIBRARY",
+        pageTitle: "AI Storyboard Library",
+        pageSubtitle: "Organize, browse, and manage your storyboard images.",
+        languageToggle: "English",
+        languageAria: "Switch language",
+        uploadHeading: "Upload an asset",
+        uploadNote: "Add an image and its creative details to your local library.",
+        imageLabel: "Image file",
+        titleLabel: "Title",
+        titlePlaceholder: "Enter a title for this asset",
+        promptLabel: "Prompt",
+        promptPlaceholder: "Enter the prompt used to generate this image (optional)",
+        tagsLabel: "Tags",
+        tagsPlaceholder: "For example: West Lake,dusk,turning back",
+        tagsHelp: "Separate multiple tags with English commas.",
+        uploadButton: "Upload asset",
+        libraryHeading: "Your assets",
+        libraryNote: "Browse saved images and their details.",
+        filterLabel: "Filter by tag",
+        filterPlaceholder: "Enter a tag, for example: West Lake",
+        loading: "Loading assets…",
+        count: "{count} assets",
+        empty: "No assets yet. Upload an image to get started.",
+        noMatches: "No assets found with that tag.",
+        loadError: "Could not load assets. Please try again.",
+        uploadSuccess: "Asset uploaded successfully.",
+        uploadError: "Upload failed. Check the image and form, then try again.",
+        deleteConfirm: "Delete “{title}”? The uploaded image will also be deleted.",
+        deleteButton: "Delete asset",
+        deleteSuccess: "Deleted “{title}”.",
+        deleteError: "Delete failed. Please try again.",
+        promptEmpty: "No prompt provided",
+        tagsEmpty: "No tags",
+        promptDetail: "Prompt",
+        tagsDetail: "Tags"
+      }
+    };
+
+    const languageKey = "storyboard-library-language";
+    let language = localStorage.getItem(languageKey) === "en" ? "en" : "zh";
+    let latestRequest = 0;
+    const uploadForm = document.getElementById("uploadForm");
+    const uploadButton = document.getElementById("uploadButton");
+    const tagFilter = document.getElementById("tagFilter");
+    const materialsGrid = document.getElementById("materialsGrid");
+    const emptyState = document.getElementById("emptyState");
+    const statusMessage = document.getElementById("statusMessage");
+    const languageToggle = document.getElementById("languageToggle");
+    let statusKey = "";
+    let statusValues = {};
+    let statusIsError = false;
+
+    function text(key, values = {}) {
+      return Object.entries(values).reduce(
+        (result, [name, value]) => result.replace(`{${name}}`, value),
+        translations[language][key]
+      );
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
+      document.title = text("pageTitle");
+      document.querySelectorAll("[data-i18n]").forEach((element) => {
+        element.textContent = text(element.dataset.i18n);
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+        element.placeholder = text(element.dataset.i18nPlaceholder);
+      });
+      languageToggle.setAttribute("aria-label", text("languageAria"));
+      setStatus(statusKey, statusValues, statusIsError);
+      renderMaterials(window.currentMaterials || []);
+    }
+
+    function setStatus(key, values = {}, isError = false) {
+      statusKey = key;
+      statusValues = values;
+      statusIsError = isError;
+      statusMessage.textContent = key ? text(key, values) : "";
+      statusMessage.classList.toggle("error", isError);
+    }
+
+    function createElement(tag, className, value) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (value !== undefined) element.textContent = value;
+      return element;
+    }
+
+    function renderMaterials(materials) {
+      window.currentMaterials = materials;
+      materialsGrid.replaceChildren();
+      emptyState.hidden = materials.length > 0;
+      if (materials.length === 0) {
+        emptyState.textContent = tagFilter.value.trim() ? text("noMatches") : text("empty");
+        return;
+      }
+
+      materials.forEach((material) => {
+        const card = createElement("article", "material-card");
+        const image = createElement("img", "material-image");
+        image.src = `/uploads/${encodeURIComponent(material.filename)}`;
+        image.alt = material.title;
+        image.loading = "lazy";
+        card.append(image);
+
+        const content = createElement("div", "material-content");
+        content.append(createElement("h3", "material-title", material.title));
+
+        const promptLabel = createElement("span", "detail-label", text("promptDetail"));
+        const prompt = createElement("p", "material-prompt", material.prompt || text("promptEmpty"));
+        content.append(promptLabel, prompt);
+
+        const tagsLabel = createElement("span", "detail-label", text("tagsDetail"));
+        const tags = createElement("div", "tags");
+        if (material.tags.length) {
+          material.tags.forEach((tag) => tags.append(createElement("span", "tag", tag)));
+        } else {
+          tags.append(createElement("span", "no-tags", text("tagsEmpty")));
+        }
+        content.append(tagsLabel, tags);
+
+        const deleteButton = createElement("button", "delete-button", text("deleteButton"));
+        deleteButton.type = "button";
+        deleteButton.addEventListener("click", () => deleteMaterial(material, deleteButton));
+        content.append(deleteButton);
+        card.append(content);
+        materialsGrid.append(card);
+      });
+    }
+
+    async function loadMaterials() {
+      const requestId = ++latestRequest;
+      setStatus("loading");
+      const tag = tagFilter.value.trim();
+      const query = tag ? `?${new URLSearchParams({ tag })}` : "";
+      try {
+        const response = await fetch(`/materials${query}`);
+        if (!response.ok) throw new Error("Request failed");
+        const materials = await response.json();
+        if (requestId !== latestRequest) return;
+        renderMaterials(materials);
+        setStatus("count", { count: materials.length });
+      } catch {
+        if (requestId !== latestRequest) return;
+        renderMaterials([]);
+        emptyState.hidden = true;
+        setStatus("loadError", {}, true);
+      }
+    }
+
+    async function deleteMaterial(material, button) {
+      const confirmation = text("deleteConfirm", { title: material.title });
+      if (!window.confirm(confirmation)) return;
+      button.disabled = true;
+      try {
+        const response = await fetch(`/materials/${encodeURIComponent(material.id)}`, {
+          method: "DELETE"
+        });
+        if (!response.ok) throw new Error("Request failed");
+        await loadMaterials();
+        setStatus("deleteSuccess", { title: material.title });
+      } catch {
+        button.disabled = false;
+        setStatus("deleteError", {}, true);
+      }
+    }
+
+    languageToggle.addEventListener("click", () => {
+      language = language === "zh" ? "en" : "zh";
+      localStorage.setItem(languageKey, language);
+      applyLanguage();
+    });
+
+    tagFilter.addEventListener("input", loadMaterials);
+
+    uploadForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      uploadButton.disabled = true;
+      try {
+        const response = await fetch("/upload", {
+          method: "POST",
+          body: new FormData(uploadForm)
+        });
+        if (!response.ok) throw new Error("Request failed");
+        uploadForm.reset();
+        await loadMaterials();
+        setStatus("uploadSuccess");
+      } catch {
+        setStatus("uploadError", {}, true);
+      } finally {
+        uploadButton.disabled = false;
+      }
+    });
+
+    applyLanguage();
+    loadMaterials();
+  </script>
+</body>
+</html>

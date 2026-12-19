@@ -8,7 +8,9 @@ A minimal FastAPI starter for an AI storyboard asset library.
 ai-storyboard-library/
 |-- app/
 |   |-- __init__.py
-|   `-- main.py
+|   |-- main.py
+|   `-- static/
+|       `-- index.html
 |-- .gitignore
 |-- README.md
 `-- requirements.txt
@@ -52,3 +54,5 @@ Use `GET /materials?tag=西湖` to filter materials by tag.
 
 Use `GET /materials/{id}` to view one material by its ID.
 Use `DELETE /materials/{id}` to delete one material and its uploaded image.
+
+Start the service and open http://127.0.0.1:8000 to use the frontend page.

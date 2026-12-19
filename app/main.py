@@ -6,12 +6,15 @@ from typing import AsyncIterator
 from uuid import uuid4
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_DIR / "data"
 MATERIALS_FILE = DATA_DIR / "materials.json"
 UPLOAD_DIR = PROJECT_DIR / "uploads"
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
 class MaterialRecord(BaseModel):
@@ -51,10 +54,21 @@ def write_materials(materials: list[MaterialRecord]) -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     ensure_materials_file()
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     yield
 
 
 app = FastAPI(title="AI Storyboard Library", lifespan=lifespan)
+app.mount(
+    "/uploads",
+    StaticFiles(directory=UPLOAD_DIR, check_dir=False),
+    name="uploads",
+)
+
+
+@app.get("/", include_in_schema=False)
+async def homepage() -> FileResponse:
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 @app.get("/health")
