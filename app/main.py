@@ -118,3 +118,45 @@ async def list_materials(tag: str | None = None) -> list[MaterialRecord]:
         return materials
     normalized_tag = tag.strip()
     return [material for material in materials if normalized_tag in material.tags]
+
+
+@app.get("/materials/{material_id}", response_model=MaterialRecord)
+async def get_material(material_id: str) -> MaterialRecord:
+    material = next(
+        (item for item in read_materials() if item.id == material_id),
+        None,
+    )
+    if material is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Material '{material_id}' not found",
+        )
+    return material
+
+
+@app.delete("/materials/{material_id}")
+async def delete_material(material_id: str) -> dict[str, str]:
+    materials = read_materials()
+    material_index = next(
+        (index for index, item in enumerate(materials) if item.id == material_id),
+        None,
+    )
+    if material_index is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Material '{material_id}' not found",
+        )
+
+    material = materials.pop(material_index)
+    write_materials(materials)
+
+    image_path = UPLOAD_DIR / material.filename
+    try:
+        image_path.resolve().relative_to(UPLOAD_DIR.resolve())
+    except ValueError:
+        pass
+    else:
+        if image_path.is_file() or image_path.is_symlink():
+            image_path.unlink()
+
+    return {"id": material.id, "title": material.title}

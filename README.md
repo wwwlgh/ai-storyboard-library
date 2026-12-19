@@ -49,3 +49,6 @@ Invoke-RestMethod http://127.0.0.1:8000/materials
 ```
 
 Use `GET /materials?tag=西湖` to filter materials by tag.
+
+Use `GET /materials/{id}` to view one material by its ID.
+Use `DELETE /materials/{id}` to delete one material and its uploaded image.
