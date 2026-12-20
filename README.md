@@ -17,8 +17,9 @@ ai-storyboard-library/
 ```
 
 Uploaded images are stored in `uploads/`, and material metadata is stored in
-`data/materials.json`. Both local data directories are excluded from Git, and
-the metadata file is created automatically when the application starts.
+the SQLite database `data/materials.db`. Both local data directories are
+excluded from Git. On first startup, legacy records in `materials.json` are
+automatically imported into SQLite without changing the JSON file.
 
 ## Run locally (Windows PowerShell)
 
